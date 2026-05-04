@@ -3,31 +3,241 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>AlgoSim</title>
+    <title>AlgoSim — Algorithm Visualizer</title>
+    <meta name="description" content="Interactive visualization of sorting, searching, and graph algorithms with step-by-step playback, complexity analysis, and code highlighting." />
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
+      :root {
+        --accent-lime: #a3e635;
+        --accent-orange: #fb923c;
+        --accent-blue: #60a5fa;
+        --accent-purple: #a78bfa;
+        --accent-pink: #f472b6;
+        --bg-primary: #0a0c10;
+        --bg-secondary: #10131a;
+        --bg-card: rgba(18, 21, 30, 0.9);
+        --border: rgba(255,255,255,0.07);
+        --glow-lime: rgba(163, 230, 53, 0.15);
+        --glow-orange: rgba(251, 146, 60, 0.15);
+        --glow-blue: rgba(96, 165, 250, 0.15);
+      }
+
+      * { box-sizing: border-box; }
+
       body {
-        font-family: 'Inter', sans-serif;
-        background-color: #0f1012; /* Deep dark background */
+        font-family: 'Outfit', sans-serif;
+        background-color: var(--bg-primary);
         color: #e2e8f0;
+        overflow: hidden;
       }
-      /* Custom scrollbar for dashboard feel */
-      ::-webkit-scrollbar {
-        width: 8px;
-        height: 8px;
+
+      /* ============ SCROLLBAR ============ */
+      ::-webkit-scrollbar { width: 5px; height: 5px; }
+      ::-webkit-scrollbar-track { background: transparent; }
+      ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 10px; }
+      ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.22); }
+
+      /* ============ GLASSMORPHISM ============ */
+      .glass {
+        background: rgba(255,255,255,0.03);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid var(--border);
       }
-      ::-webkit-scrollbar-track {
-        background: #1e293b; 
+
+      .glass-dark {
+        background: rgba(10, 12, 16, 0.7);
+        backdrop-filter: blur(24px);
+        border: 1px solid var(--border);
       }
-      ::-webkit-scrollbar-thumb {
-        background: #475569; 
-        border-radius: 4px;
+
+      /* ============ GRADIENT TEXT ============ */
+      .gradient-text-lime {
+        background: linear-gradient(135deg, #a3e635, #4ade80);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
       }
-      ::-webkit-scrollbar-thumb:hover {
-        background: #64748b; 
+      .gradient-text-orange {
+        background: linear-gradient(135deg, #fb923c, #f472b6);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
       }
-      /* Heap sort animations */
+      .gradient-text-blue {
+        background: linear-gradient(135deg, #60a5fa, #a78bfa);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      /* ============ SIDEBAR ============ */
+      .sidebar-btn {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        padding: 9px 12px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 500;
+        transition: all 0.2s ease;
+        border: 1px solid transparent;
+        position: relative;
+        overflow: hidden;
+        color: #94a3b8;
+        cursor: pointer;
+        background: transparent;
+      }
+      .sidebar-btn:hover {
+        color: white;
+        background: rgba(255,255,255,0.06);
+        border-color: rgba(255,255,255,0.08);
+      }
+      .sidebar-btn.active-sort {
+        background: linear-gradient(135deg, rgba(163, 230, 53, 0.15), rgba(74, 222, 128, 0.1));
+        border-color: rgba(163, 230, 53, 0.3);
+        color: #a3e635;
+        box-shadow: 0 0 20px rgba(163, 230, 53, 0.08), inset 0 1px 0 rgba(163, 230, 53, 0.1);
+      }
+      .sidebar-btn.active-search {
+        background: linear-gradient(135deg, rgba(251, 146, 60, 0.15), rgba(244, 114, 182, 0.1));
+        border-color: rgba(251, 146, 60, 0.3);
+        color: #fb923c;
+        box-shadow: 0 0 20px rgba(251, 146, 60, 0.08), inset 0 1px 0 rgba(251, 146, 60, 0.1);
+      }
+      .sidebar-btn.active-graph {
+        background: linear-gradient(135deg, rgba(96, 165, 250, 0.15), rgba(167, 139, 250, 0.1));
+        border-color: rgba(96, 165, 250, 0.3);
+        color: #60a5fa;
+        box-shadow: 0 0 20px rgba(96, 165, 250, 0.08), inset 0 1px 0 rgba(96, 165, 250, 0.1);
+      }
+
+      /* ============ ALGO SECTION HEADERS ============ */
+      .section-label {
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        font-weight: 700;
+        padding: 0 12px;
+        margin-bottom: 6px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .section-line {
+        flex: 1;
+        height: 1px;
+        background: linear-gradient(90deg, currentColor, transparent);
+        opacity: 0.2;
+      }
+
+      /* ============ CONTROL BUTTONS ============ */
+      .ctrl-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        border: 1px solid rgba(255,255,255,0.08);
+        transition: all 0.2s ease;
+        cursor: pointer;
+        background: rgba(255,255,255,0.04);
+      }
+      .ctrl-btn:hover {
+        background: rgba(255,255,255,0.09);
+        border-color: rgba(255,255,255,0.15);
+        transform: translateY(-1px);
+      }
+      .ctrl-btn:active { transform: translateY(0); }
+
+      .play-btn {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #a3e635, #4ade80) !important;
+        border: none !important;
+        box-shadow: 0 0 30px rgba(163, 230, 53, 0.3), 0 4px 15px rgba(0,0,0,0.4) !important;
+        color: #0a0c10 !important;
+      }
+      .play-btn:hover {
+        transform: scale(1.08) !important;
+        box-shadow: 0 0 40px rgba(163, 230, 53, 0.5), 0 4px 20px rgba(0,0,0,0.5) !important;
+      }
+      .play-btn:active { transform: scale(0.98) !important; }
+
+      /* ============ SPEED SLIDER ============ */
+      .speed-track {
+        position: relative;
+        height: 6px;
+        border-radius: 6px;
+        background: rgba(255,255,255,0.08);
+        overflow: hidden;
+        flex: 1;
+        cursor: pointer;
+      }
+      .speed-fill {
+        position: absolute;
+        top: 0; left: 0;
+        height: 100%;
+        border-radius: 6px;
+        background: linear-gradient(90deg, #4ade80, #a3e635);
+        transition: width 0.1s ease;
+      }
+      input[type="range"].speed-input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        opacity: 0;
+        cursor: pointer;
+        height: 100%;
+      }
+
+      /* ============ BAR ANIMATIONS ============ */
+      @keyframes bar-compare {
+        0%, 100% { filter: brightness(1) drop-shadow(0 0 4px rgba(251, 146, 60, 0.3)); }
+        50% { filter: brightness(1.3) drop-shadow(0 0 8px rgba(251, 146, 60, 0.7)); }
+      }
+      @keyframes bar-swap {
+        0% { transform: scaleX(1); }
+        30% { transform: scaleX(1.05) scaleY(1.02); filter: brightness(1.4); }
+        100% { transform: scaleX(1); }
+      }
+      @keyframes bar-sorted {
+        0% { filter: brightness(1); }
+        50% { filter: brightness(1.5) drop-shadow(0 0 6px rgba(163, 230, 53, 0.6)); }
+        100% { filter: brightness(1.1); }
+      }
+      @keyframes bar-found {
+        0%, 100% { filter: brightness(1) drop-shadow(0 0 4px rgba(251, 191, 36, 0.4)); }
+        50% { filter: brightness(1.6) drop-shadow(0 0 12px rgba(251, 191, 36, 0.9)); transform: scaleY(1.03); }
+      }
+      @keyframes pulse-ring {
+        0% { box-shadow: 0 0 0 0 rgba(163, 230, 53, 0.4); }
+        70% { box-shadow: 0 0 0 10px rgba(163, 230, 53, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(163, 230, 53, 0); }
+      }
+      @keyframes slide-up {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      @keyframes fade-in {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+      @keyframes shimmer {
+        0% { background-position: -200% center; }
+        100% { background-position: 200% center; }
+      }
+      @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-4px); }
+      }
+
+      .animate-slide-up { animation: slide-up 0.3s ease forwards; }
+      .animate-fade-in { animation: fade-in 0.3s ease; }
+
+      /* ============ HEAP SORT ANIMATIONS ============ */
       @keyframes heap-pulse {
         0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(251, 146, 60, 0.4); }
         50% { transform: scale(1.15); box-shadow: 0 0 0 12px rgba(251, 146, 60, 0); }
@@ -51,6 +261,160 @@
       .animate-heap-swap { animation: heap-swap 0.5s ease-out forwards; }
       .animate-heap-sorted { animation: heap-sorted 0.4s ease-out; }
       .animate-heap-highlight { animation: heap-highlight 0.8s ease-in-out infinite; }
+
+      /* ============ PROGRESS BAR ============ */
+      .progress-bar {
+        height: 3px;
+        border-radius: 3px;
+        background: rgba(255,255,255,0.07);
+        overflow: hidden;
+        position: relative;
+      }
+      .progress-fill {
+        height: 100%;
+        border-radius: 3px;
+        transition: width 0.2s ease;
+      }
+
+      /* ============ CODE PANEL ============ */
+      .code-line-active {
+        background: linear-gradient(90deg, rgba(163, 230, 53, 0.15), transparent) !important;
+        border-left: 2px solid #a3e635 !important;
+        color: #dcfce7 !important;
+      }
+      .code-line {
+        padding: 3px 10px;
+        border-radius: 4px;
+        margin: 1px 0;
+        transition: background 0.2s;
+        border-left: 2px solid transparent;
+        font-size: 11px;
+        color: #64748b;
+      }
+
+      /* ============ VISUALIZER CARD ============ */
+      .viz-card {
+        background: linear-gradient(145deg, rgba(18, 21, 30, 0.95), rgba(12, 14, 20, 0.98));
+        border: 1px solid rgba(255,255,255,0.06);
+        border-radius: 20px;
+        position: relative;
+        overflow: hidden;
+      }
+      .viz-card::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(163, 230, 53, 0.3), transparent);
+      }
+
+      /* ============ STATUS BADGE ============ */
+      .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 100px;
+        font-size: 11px;
+        font-weight: 600;
+        font-family: 'JetBrains Mono', monospace;
+      }
+      .status-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        animation: pulse-ring 1.5s ease infinite;
+      }
+
+      /* ============ LOGO ============ */
+      .logo-mark {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #a3e635, #4ade80);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 16px;
+        color: #0a0c10;
+        flex-shrink: 0;
+        box-shadow: 0 0 20px rgba(163, 230, 53, 0.25);
+      }
+
+      /* ============ ALGO INFO PANEL ============ */
+      .algo-info-panel {
+        animation: slide-up 0.3s ease;
+      }
+
+      /* ============ GRID BACKGROUND ============ */
+      .grid-bg {
+        background-image: 
+          linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+        background-size: 40px 40px;
+      }
+
+      /* ============ STEP COUNTER ============ */
+      .step-counter {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 12px;
+        color: #64748b;
+      }
+      .step-counter span {
+        color: #a3e635;
+        font-weight: 600;
+      }
+
+      /* ============ TABS ============ */
+      .tab-btn {
+        padding: 6px 14px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        transition: all 0.2s;
+        cursor: pointer;
+        border: 1px solid transparent;
+        color: #64748b;
+        background: transparent;
+      }
+      .tab-btn.active {
+        background: rgba(163, 230, 53, 0.12);
+        border-color: rgba(163, 230, 53, 0.25);
+        color: #a3e635;
+      }
+      .tab-btn:hover:not(.active) {
+        background: rgba(255,255,255,0.05);
+        color: #94a3b8;
+      }
+
+      /* ============ NODE ANIMATION ============ */
+      @keyframes node-visit {
+        0% { transform: scale(1); }
+        40% { transform: scale(1.3); box-shadow: 0 0 15px currentColor; }
+        100% { transform: scale(1); }
+      }
+      .node-visiting { animation: node-visit 0.4s ease forwards; }
+
+      /* ============ TOOLTIP ============ */
+      .tooltip-val {
+        opacity: 0;
+        position: absolute;
+        bottom: calc(100% + 6px);
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(0,0,0,0.85);
+        color: white;
+        padding: 3px 6px;
+        border-radius: 5px;
+        font-size: 10px;
+        font-family: 'JetBrains Mono', monospace;
+        pointer-events: none;
+        white-space: nowrap;
+        transition: opacity 0.15s;
+        border: 1px solid rgba(255,255,255,0.1);
+      }
+      .bar-item:hover .tooltip-val { opacity: 1; }
     </style>
   <script type="importmap">
 {

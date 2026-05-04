@@ -1,0 +1,25 @@
+{
+    "expo": {
+        "name": "AlgoSim",
+        "slug": "algosim",
+        "version": "1.0.0",
+        "orientation": "default",
+        "icon": null,
+        "userInterfaceStyle": "dark",
+        "newArchEnabled": true,
+        "splash": {
+            "backgroundColor": "#0f1012"
+        },
+        "ios": {
+            "supportsTablet": true
+        },
+        "android": {
+            "adaptiveIcon": {
+                "backgroundColor": "#0f1012"
+            }
+        },
+        "web": {
+            "bundler": "metro"
+        }
+    }
+}
